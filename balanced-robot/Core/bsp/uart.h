@@ -9,7 +9,10 @@
 #define BSP_UART_H_
 
 #include <stdbool.h>
+#include "stm32f4xx_hal.h"
 
 bool uart_init(void);
+bool uart_receive_start(void);
+char uart_read_cmd(void);
 
 #endif /* BSP_UART_H_ */

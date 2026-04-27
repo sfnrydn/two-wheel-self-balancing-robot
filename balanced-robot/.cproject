@@ -47,6 +47,7 @@
 									<listOptionValue builtIn="false" value="../Drivers/STM32F4xx_HAL_Driver/Inc"/>
 									<listOptionValue builtIn="false" value="../Core/mpu6050"/>
 									<listOptionValue builtIn="false" value="../Core/motor"/>
+									<listOptionValue builtIn="false" value="../Core/btcom"/>
 									<listOptionValue builtIn="false" value="../Core/pid"/>
 									<listOptionValue builtIn="false" value="../Core/kalman"/>
 									<listOptionValue builtIn="false" value="../Core/robot"/>

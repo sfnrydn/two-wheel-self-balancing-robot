@@ -18,6 +18,7 @@ void motor_left_dir(uint32_t direction)
 	//timer_pwm_stop(1U);
 	//is_motor_left_stop = true;
 
+	// zaman olmadığından şimdilik hal çağrıları var
 	if (1U == direction)
 	{
 		HAL_GPIO_WritePin(GPIOC, GPIO_PIN_5, GPIO_PIN_RESET);

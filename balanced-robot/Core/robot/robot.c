@@ -13,12 +13,13 @@
 #include "timer.h"
 #include "system.h"
 #include "motor.h"
+#include "btcom.h"
 
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdint.h>
 
-#define DEAD_ZONE (620)
+#define DEAD_ZONE (610)
 #define PWM_LIMIT (1000)
 #define LOOP_PERIOD_MS (5)
 
@@ -48,6 +49,10 @@ void robot_init(void)
 	}
 
 	printf("uart_init initialized\r\n");
+
+	/////////////////////////////////////////////
+
+	btcom_init();
 
 	/////////////////////////////////////////////
 
@@ -96,7 +101,9 @@ void robot_init(void)
 	motor_left_dir(1U);
 	motor_right_dir(1U);
 
-	pid_init(&balance_pid, 35.0f, 0.003f, 0.9f);
+	// pid_init(&balance_pid, 35.0f, 0.003f, 0.9f);
+
+	pid_init(&balance_pid, 35.0f, 0.001f, 1.0f);
 #endif
 }
 
@@ -104,9 +111,8 @@ void robot_loop(void)
 {
 #ifndef MPU6050_PRINT
 	double angle = 0.0;
-	double setpoint = 0.16;
+	double base_setpoint = 0.16;
 	mpu6050_t mpu6050_data;
-	uint32_t current_direction = 1U;
 #endif
 	uint32_t prev_tick = system_tick_get();
 
@@ -119,11 +125,26 @@ void robot_loop(void)
 			continue;
 		}
 
+		char cmd = btcom_get_cmd();
+		double setpoint = base_setpoint;
+		int32_t yaw_offset = 0;
+
+		if (cmd == 'F') {
+			setpoint += 0.05;
+		} else if (cmd == 'B') {
+			setpoint -= 0.05;
+		} else if (cmd == 'L') {
+			yaw_offset = 50;
+		} else if (cmd == 'R') {
+			yaw_offset = -50;
+		}
+
+
 #ifndef MPU6050_PRINT
 		float dt = LOOP_PERIOD_MS / 1000.0f;
 #endif
 
-		prev_tick = now;
+		prev_tick = system_tick_get();
 
 #ifdef MPU6050_PRINT
 		mpu6050_print();
@@ -147,12 +168,17 @@ void robot_loop(void)
 		float pid_output = pid_update(&balance_pid, setpoint, angle, dt);
 
 		int32_t motor_pwm = (int32_t)pid_output;
-		if (motor_pwm > 0) {
+
+		if (motor_pwm > 0)
+		{
 		    motor_pwm += DEAD_ZONE; // Çıktıyı doğrudan ölü bölgeden başlat
-		} else if (motor_pwm < 0) {
+		}
+		else if (motor_pwm < 0)
+		{
 		    motor_pwm -= DEAD_ZONE;
 		}
-/*
+
+		/*
 		if ((motor_pwm > 0) && (motor_pwm < DEAD_ZONE))
 		{
 			motor_pwm = DEAD_ZONE;
@@ -164,47 +190,30 @@ void robot_loop(void)
 		}
 		*/
 
-		if (motor_pwm > PWM_LIMIT)
+		int32_t motor_left_pwm = motor_pwm + yaw_offset;
+		int32_t motor_right_pwm = motor_pwm - yaw_offset;
+
+		if (motor_left_pwm > PWM_LIMIT)
 		{
-			motor_pwm = PWM_LIMIT;
+			motor_left_pwm = PWM_LIMIT;
 		}
 
-		if (motor_pwm < -PWM_LIMIT)
+		if (motor_left_pwm < -PWM_LIMIT)
 		{
-			motor_pwm = -PWM_LIMIT;
+			motor_left_pwm = -PWM_LIMIT;
 		}
 
-		if (motor_pwm >= 0)
+		if (motor_right_pwm > PWM_LIMIT)
 		{
-			if (current_direction != 2U)
-			{
-				motor_left_dir(2U);
-				motor_right_dir(2U);
-				current_direction = 2U;
-			}
-
-			motor_left_speed((uint32_t)motor_pwm);
-			motor_right_speed((uint32_t)motor_pwm);
+			motor_right_pwm = PWM_LIMIT;
 		}
-		else
+
+		if (motor_right_pwm < -PWM_LIMIT)
 		{
-			if (current_direction != 1U)
-			{
-				motor_left_dir(1U);
-				motor_right_dir(1U);
-				current_direction = 1U;
-			}
-
-			motor_left_speed((uint32_t)-motor_pwm);
-			motor_right_speed((uint32_t)-motor_pwm);
+			motor_right_pwm = -PWM_LIMIT;
 		}
-#endif
-	}
-}
 
-
-/*
-
+		/*
 		{
 			static uint32_t counter = 0;
 			counter++;
@@ -216,6 +225,28 @@ void robot_loop(void)
 			}
 		}
 		*/
-		//system_delay(1); // while(system_tick_get() - now < PERIOD);
-// printf("acc_x %d, acc_y %d, acc_z %d, gyro_x %9.4f, gyro_y %9.4f, gyro_z %9.4f\r\n", mpu6050_data.acc_x, mpu6050_data.acc_y, mpu6050_data.acc_z, mpu6050_data.gyro_x, mpu6050_data.gyro_y, mpu6050_data.gyro_z);
 
+		if (motor_left_pwm >= 0)
+		{
+			motor_left_dir(2U);
+			motor_left_speed((uint32_t)motor_left_pwm);
+		}
+		else
+		{
+			motor_left_dir(1U);
+			motor_left_speed((uint32_t)-motor_left_pwm);
+		}
+
+		if (motor_right_pwm >= 0)
+		{
+			motor_right_dir(2U);
+			motor_right_speed((uint32_t)motor_right_pwm);
+		}
+		else
+		{
+			motor_right_dir(1U);
+			motor_right_speed((uint32_t)-motor_right_pwm);
+		}
+#endif
+	}
+}

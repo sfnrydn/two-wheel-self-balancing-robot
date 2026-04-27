@@ -98,16 +98,8 @@ void mpu6050_print(void)
 		data.gyro_x = ((int16_t)(raw_data[8] << 8 | raw_data[9])) / 131.0;
 		data.gyro_y = ((int16_t)(raw_data[10] << 8 | raw_data[11])) / 131.0;
 		data.gyro_z = ((int16_t)(raw_data[12] << 8 | raw_data[13])) / 131.0;
-		data.acc_x -= MPU6050_OFFSET_ACC_X;
-		data.acc_y -= MPU6050_OFFSET_ACC_Y;
-		data.acc_z -= MPU6050_OFFSET_ACC_Z;
-
-		data.gyro_x -= MPU6050_OFFSET_GYRO_X;
-		data.gyro_y -= MPU6050_OFFSET_GYRO_Y;
-		data.gyro_z -= MPU6050_OFFSET_GYRO_Z;
 
 		printf("acc_x %9.5f, acc_y %9.5f, acc_z %9.5f, gyro_x %9.5f, gyro_y %9.5f, gyro_z %9.5f\r\n",
 				data.acc_x, data.acc_y, data.acc_z, data.gyro_x, data.gyro_y, data.gyro_z);
 	}
 }
-

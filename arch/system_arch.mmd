@@ -1,0 +1,28 @@
+block-beta
+columns 1
+  block:app
+    robot["Balanced Robot"]
+  end
+  space
+  block:middleware
+    kalman["Kalman"]
+    pid["PID Control"]
+  end
+  space
+  block:driver
+    mpu["mpu6050 Driver"]
+    motor["L298N Motor Driver"]
+  end
+  space
+  block:bsp
+    i2c
+    gpio
+    timer
+  end
+
+  app --> middleware
+  kalman --> mpu
+  pid --> motor
+  mpu --> i2c
+  motor --> gpio
+  motor --> timer   
