@@ -97,9 +97,5 @@ void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
 
 char uart_read_cmd(void)
 {
-    char cmd = bt_last_cmd;
-
-    bt_last_cmd = 'S';
-
-    return cmd;
+    return bt_last_cmd;
 }

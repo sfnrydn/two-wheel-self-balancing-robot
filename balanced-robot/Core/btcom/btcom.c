@@ -17,8 +17,17 @@ char btcom_get_cmd(void)
 {
     char cmd = uart_read_cmd();
 
-    if (cmd == 'F' || cmd == 'B' || cmd == 'L' || cmd == 'R' || cmd == 'S')
+    if (cmd == 'F' || cmd == 'B' || cmd == 'L' || cmd == 'R' || cmd == 'S' ||
+        cmd == 'f' || cmd == 'b' || cmd == 'l' || cmd == 'r' || cmd == 's')
+    {
+        if (cmd == 'f') return 'F';
+        if (cmd == 'b') return 'B';
+        if (cmd == 'l') return 'L';
+        if (cmd == 'r') return 'R';
+        if (cmd == 's') return 'S';
+        
         return cmd;
+    }
 
     return 'S';
 }
